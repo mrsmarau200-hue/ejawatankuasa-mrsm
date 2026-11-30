@@ -468,21 +468,26 @@ function detailJk(kod){
   if(ed()){$("bEditJk").onclick=function(){jkDlg(j)};$("bDelJk").onclick=async function(){if(!confirm("Padam "+kod+" "+j.nama+" bersama "+j.ahli.length+" lantikan untuk tahun "+TAHUN+"? Tindakan ini tidak boleh dibatalkan."))return;await tulis({action:"deljk",kod:kod},"JK dipadam.");ST.jk.open="";go("jk")}}
 }
 var JAWLBL=[["PENAUNG","PENGERUSI/ TIMB. PENGERUSI"],["PENGERUSI","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 1","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 2","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 3","PENGERUSI/ TIMB. PENGERUSI"],["PENASIHAT","PENGERUSI/ TIMB. PENGERUSI"],["PENYELARAS (ST)","PENYELARAS (SEPANJANG TAHUN)"],["PENYELARAS","PENYELARAS"],["PEN. PENYELARAS","PEN. PENYELARAS"],["SETIAUSAHA (ST)","SETIAUSAHA (SEPANJANG TAHUN)"],["SETIAUSAHA","SETIAUSAHA"],["PEN. SETIAUSAHA","PEN. SETIAUSAHA"],["BENDAHARI","BENDAHARI"],["PEN. BENDAHARI","PEN. BENDAHARI"],["KETUA JURU AUDIT","KETUA JURU AUDIT"],["JURU AUDIT","JURU AUDIT"],["KETUA JABATAN","KETUA JABATAN"],["GURU KANAN","GURU KANAN"],["WARDEN ASRAMA","WARDEN ASRAMA"],["GURU PENASIHAT","GURU PENASIHAT"],["URUSETIA","URUSETIA"],["KETUA JABATAN","AJK/ JK/ JAWATANKUASA"],["AJK","AJK/ JK/ JAWATANKUASA"],["AHLI","AJK/ JK/ JAWATANKUASA"]];
+function ajkLbl(){var m={};(D.wajaran||[]).forEach(function(w){var l=String(w.label||"").trim().toUpperCase();if(/^AJK\s+\S/.test(l))m[l]=1});(D.lantikan||[]).forEach(function(a){var l=String(a.asal||"").trim().toUpperCase();if(/^AJK\s+\S/.test(l))m[l]=1});return Object.keys(m).sort()}
+function katFor(v){var m=JAWLBL.filter(function(x){return x[0]===v})[0];if(m)return m[1];if(/^AJK\s/.test(v))return"AJK/ JK/ JAWATANKUASA";return null}
+function jawOpts(cur,wrap){var seen={},utama=JAWLBL.map(function(x){return x[0]}).filter(function(l){if(seen[l])return false;return seen[l]=1}),aj=ajkLbl(),sv=function(l){return'<option value="'+esc(l)+'"'+(l===cur?" selected":"")+">"+esc(l)+(MOD==="WAJARAN"&&W[lbl(l)]!=null?" ("+W[lbl(l)]+")":"")+"</option>"};
+  var ada=utama.indexOf(cur)>=0||aj.indexOf(cur)>=0;
+  return(wrap?'<optgroup label="Jawatan baharu">':'<optgroup label="Jawatan utama">')+utama.map(sv).join("")+"</optgroup>"+(aj.length?'<optgroup label="AJK tugas khusus ('+aj.length+')">'+aj.map(sv).join("")+"</optgroup>":"")+'<optgroup label="Lain"><option value="__lain"'+(cur&&!ada?" selected":"")+'>Lain-lain…</option></optgroup>'}
 function stafOpts(sel){var L=aktifStaf().slice().sort(function(a,b){return a.susunan-b.susunan});var g="",h="";L.forEach(function(s){var k=s.peg?"PEMEGANG TEMPAT":(s.jabatan||"LAIN-LAIN");if(k!==g){if(g)h+="</optgroup>";g=k;h+='<optgroup label="'+esc(k)+'">'}h+='<option value="'+esc(s.id)+'"'+(s.id===sel?" selected":"")+">"+esc(s.nama)+" ("+s.merit+")</option>"});return h+(g?"</optgroup>":"")}
 function ahliDlg(kod,id){
   var j=JM[kod],a=id?j.ahli.filter(function(x){return x.id===id})[0]:null;
-  var lbls=JAWLBL.map(function(x){return x[0]}),cur=a?a.asal:"AJK",lain=lbls.indexOf(cur)<0;
+  var lbls=JAWLBL.map(function(x){return x[0]}).concat(ajkLbl()),cur=a?a.asal:"AJK",lain=lbls.indexOf(cur)<0;
   modal('<h2><span>'+(a?(a.idStaf?"Ubah":"Isi")+" Lantikan":"Tambah Ahli")+' · '+esc(kod)+'</span><button class="x">×</button></h2><div class="small">'+esc(j.nama)+'</div>'+
    '<label>Cari staf</label><input id="aq" placeholder="Taip nama untuk tapis...">'+
    '<label for="aS">Staf</label><select id="aS" size="7"><option value="">— Biar KOSONG (tunggu pengganti) —</option>'+stafOpts(a?a.idStaf:"")+'</select><div class="small">Nombor dalam kurungan ialah merit semasa staf.</div>'+
-   '<div class="row2"><div><label for="aJ">Jawatan</label><select id="aJ">'+opt(lbls,lain?"__lain":cur)+'<option value="__lain"'+(lain?" selected":"")+'>Lain-lain…</option></select></div><div><label for="aK">Kategori pemberat</label><select id="aK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),a?a.kat:"AJK/ JK/ JAWATANKUASA")+'</select></div></div>'+
+   '<div class="row2"><div><label for="aJ">Jawatan</label><select id="aJ">'+jawOpts(cur)+'</select></div><div><label for="aK">Kategori pemberat</label><select id="aK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),a?a.kat:"AJK/ JK/ JAWATANKUASA")+'</select></div></div>'+
    '<div id="aLainBox" class="'+(lain?"":"hide")+'"><label for="aL">Nama jawatan (lain-lain)</label><input id="aL" value="'+esc(lain?cur:"")+'" placeholder="cth: AJK HADIAH & CENDERAMATA"></div>'+
    '<div id="aKosBox" class="hide"><label for="aKos">Catatan slot kosong</label><input id="aKos" value="'+esc(a&&!a.idStaf?a.nama:"KOSONG")+'"></div>'+
    '<div class="msg" id="aMsg"></div><div class="act"><button class="btn2 x2">Batal</button><button class="btn" id="aSave">Simpan</button></div>');
   var sel=$("aS");
   $("aq").oninput=function(){var q=this.value.toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value)o.hidden=q&&o.textContent.toUpperCase().indexOf(q)<0})};
   var kos=function(){$("aKosBox").classList.toggle("hide",!!sel.value)};sel.onchange=kos;kos();
-  $("aJ").onchange=function(){var v=this.value;$("aLainBox").classList.toggle("hide",v!=="__lain");var m=JAWLBL.filter(function(x){return x[0]===v})[0];if(m)$("aK").value=m[1]};
+  $("aJ").onchange=function(){var v=this.value;$("aLainBox").classList.toggle("hide",v!=="__lain");var k=katFor(v);if(k)$("aK").value=k};
   document.querySelector(".x2").onclick=tutupModal;
   $("aSave").onclick=async function(){var jv=$("aJ").value,asal=jv==="__lain"?$("aL").value.trim():jv;if(!asal){$("aMsg").textContent="Isi nama jawatan.";return}
     this.disabled=true;var r=await tulis({action:"savelant",data:{id:a?a.id:"",kod:kod,idStaf:sel.value,asal:asal,kat:$("aK").value,namaKosong:$("aKos").value}},"Lantikan disimpan.");
@@ -624,10 +629,10 @@ function lantikStafDlg(id){var s=SM[id],buang={},baru=[];
     if(!confirm("Isi "+n+" slot \""+lb+"\" dengan "+s.nama+"?"))return;this.disabled=true;$("lsMsg").textContent="Menyimpan "+n+" slot...";
     var r=await tulis({action:"isislot",label:lb,idStaf:id},null);if(r.ok){tutupModal();toast(r.n+" slot diisi dengan "+s.nama+".");go(PAGE)}else{this.disabled=false;$("lsMsg").textContent=r.error||"Gagal"}};
   $("lsJ").onchange=function(){var j=JM[this.value],w=$("lsW");if(!j)return;var ks=j.ahli.filter(function(a){return!a.idStaf&&!baru.some(function(x){return x.slot===a.id})});
-    w.innerHTML=(ks.length?'<optgroup label="Isi slot kosong">'+ks.map(function(a){return'<option value="slot:'+esc(a.id)+'">'+esc(a.asal)+" — "+esc(a.nama)+"</option>"}).join("")+"</optgroup>":"")+'<optgroup label="Jawatan baharu">'+JAWLBL.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]==="AJK"&&!ks.length?" selected":"")+">"+esc(x[0])+"</option>"}).join("")+'<option value="__lain">Lain-lain…</option></optgroup>';
+    w.innerHTML=(ks.length?'<optgroup label="Isi slot kosong">'+ks.map(function(a){return'<option value="slot:'+esc(a.id)+'">'+esc(a.asal)+" — "+esc(a.nama)+"</option>"}).join("")+"</optgroup>":"")+jawOpts(ks.length?"":"AJK",1);
     w.disabled=false;$("lsAdd").disabled=false;w.onchange()};
   $("lsW").onchange=function(){var v=this.value,j=JM[$("lsJ").value];$("lsLB").classList.toggle("hide",v!=="__lain");
-    if(v.indexOf("slot:")===0){var a=j.ahli.filter(function(x){return x.id===v.slice(5)})[0];if(a)$("lsK").value=a.kat}else{var m=JAWLBL.filter(function(x){return x[0]===v})[0];if(m)$("lsK").value=m[1]}};
+    if(v.indexOf("slot:")===0){var a=j.ahli.filter(function(x){return x.id===v.slice(5)})[0];if(a)$("lsK").value=a.kat}else{var k=katFor(v);if(k)$("lsK").value=k}};
   $("lsAdd").onclick=function(){var kod=$("lsJ").value,v=$("lsW").value;if(!kod)return;var x={kod:kod,kat:$("lsK").value};
     if(v.indexOf("slot:")===0){var a=JM[kod].ahli.filter(function(y){return y.id===v.slice(5)})[0];x.slot=a.id;x.asal=a.asal}else if(v==="__lain"){x.asal=$("lsL").value.trim().toUpperCase();if(!x.asal){$("lsMsg").textContent="Isi nama jawatan.";return}}else x.asal=v;
     if(!x.slot&&ada.concat(baru).some(function(l){return l.kod===kod&&l.asal===x.asal&&!buang[l.id]})&&!confirm(nmS(s)+" sudah memegang "+x.asal+" dalam "+kod+". Tambah juga?"))return;
