@@ -468,6 +468,11 @@ function detailJk(kod){
   if(ed()){$("bEditJk").onclick=function(){jkDlg(j)};$("bDelJk").onclick=async function(){if(!confirm("Padam "+kod+" "+j.nama+" bersama "+j.ahli.length+" lantikan untuk tahun "+TAHUN+"? Tindakan ini tidak boleh dibatalkan."))return;await tulis({action:"deljk",kod:kod},"JK dipadam.");ST.jk.open="";go("jk")}}
 }
 var JAWLBL=[["PENAUNG","PENGERUSI/ TIMB. PENGERUSI"],["PENGERUSI","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 1","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 2","PENGERUSI/ TIMB. PENGERUSI"],["TIMB. PENGERUSI 3","PENGERUSI/ TIMB. PENGERUSI"],["PENASIHAT","PENGERUSI/ TIMB. PENGERUSI"],["PENYELARAS (ST)","PENYELARAS (SEPANJANG TAHUN)"],["PENYELARAS","PENYELARAS"],["PEN. PENYELARAS","PEN. PENYELARAS"],["SETIAUSAHA (ST)","SETIAUSAHA (SEPANJANG TAHUN)"],["SETIAUSAHA","SETIAUSAHA"],["PEN. SETIAUSAHA","PEN. SETIAUSAHA"],["BENDAHARI","BENDAHARI"],["PEN. BENDAHARI","PEN. BENDAHARI"],["KETUA JURU AUDIT","KETUA JURU AUDIT"],["JURU AUDIT","JURU AUDIT"],["KETUA JABATAN","KETUA JABATAN"],["GURU KANAN","GURU KANAN"],["WARDEN ASRAMA","WARDEN ASRAMA"],["GURU PENASIHAT","GURU PENASIHAT"],["URUSETIA","URUSETIA"],["KETUA JABATAN","AJK/ JK/ JAWATANKUASA"],["AJK","AJK/ JK/ JAWATANKUASA"],["AHLI","AJK/ JK/ JAWATANKUASA"]];
+function cariJaw(inp,sel){var f=function(){var q=lbl($(inp).value),S=$(sel),first=null,curOk=false;
+  Array.prototype.forEach.call(S.querySelectorAll("option"),function(o){var h=!!q&&o.value!=="__lain"&&o.textContent.toUpperCase().indexOf(q)<0;o.hidden=h;if(!h&&o.value&&o.value!=="__lain"&&!first)first=o;if(!h&&o.selected)curOk=true});
+  Array.prototype.forEach.call(S.querySelectorAll("optgroup"),function(g){g.hidden=!Array.prototype.some.call(g.children,function(o){return!o.hidden})});
+  if(q&&first&&(!curOk||S.value==="__lain")){S.value=first.value;if(S.onchange)S.onchange()}};
+  $(inp).oninput=f;return f}
 function ajkLbl(){var m={};(D.wajaran||[]).forEach(function(w){var l=String(w.label||"").trim().toUpperCase();if(/^AJK\s+\S/.test(l))m[l]=1});(D.lantikan||[]).forEach(function(a){var l=String(a.asal||"").trim().toUpperCase();if(/^AJK\s+\S/.test(l))m[l]=1});return Object.keys(m).sort()}
 function katFor(v){var m=JAWLBL.filter(function(x){return x[0]===v})[0];if(m)return m[1];if(/^AJK\s/.test(v))return"AJK/ JK/ JAWATANKUASA";return null}
 function jawOpts(cur,wrap){var seen={},utama=JAWLBL.map(function(x){return x[0]}).filter(function(l){if(seen[l])return false;return seen[l]=1}),aj=ajkLbl(),sv=function(l){return'<option value="'+esc(l)+'"'+(l===cur?" selected":"")+">"+esc(l)+(MOD==="WAJARAN"&&W[lbl(l)]!=null?" ("+W[lbl(l)]+")":"")+"</option>"};
@@ -480,14 +485,14 @@ function ahliDlg(kod,id){
   modal('<h2><span>'+(a?(a.idStaf?"Ubah":"Isi")+" Lantikan":"Tambah Ahli")+' · '+esc(kod)+'</span><button class="x">×</button></h2><div class="small">'+esc(j.nama)+'</div>'+
    '<label>Cari staf</label><input id="aq" placeholder="Taip nama untuk tapis...">'+
    '<label for="aS">Staf</label><select id="aS" size="7"><option value="">— Biar KOSONG (tunggu pengganti) —</option>'+stafOpts(a?a.idStaf:"")+'</select><div class="small">Nombor dalam kurungan ialah merit semasa staf.</div>'+
-   '<div class="row2"><div><label for="aJ">Jawatan</label><select id="aJ">'+jawOpts(cur)+'</select></div><div><label for="aK">Kategori pemberat</label><select id="aK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),a?a.kat:"AJK/ JK/ JAWATANKUASA")+'</select></div></div>'+
+   '<label for="aJq">Cari jawatan</label><input id="aJq" placeholder="🔍 Taip untuk cari jawatan, cth: persiapan, kaunter, setiausaha"><div class="row2"><div><label for="aJ">Jawatan</label><select id="aJ">'+jawOpts(cur)+'</select></div><div><label for="aK">Kategori pemberat</label><select id="aK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),a?a.kat:"AJK/ JK/ JAWATANKUASA")+'</select></div></div>'+
    '<div id="aLainBox" class="'+(lain?"":"hide")+'"><label for="aL">Nama jawatan (lain-lain)</label><input id="aL" value="'+esc(lain?cur:"")+'" placeholder="cth: AJK HADIAH & CENDERAMATA"></div>'+
    '<div id="aKosBox" class="hide"><label for="aKos">Catatan slot kosong</label><input id="aKos" value="'+esc(a&&!a.idStaf?a.nama:"KOSONG")+'"></div>'+
    '<div class="msg" id="aMsg"></div><div class="act"><button class="btn2 x2">Batal</button><button class="btn" id="aSave">Simpan</button></div>');
   var sel=$("aS");
   $("aq").oninput=function(){var q=this.value.toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value)o.hidden=q&&o.textContent.toUpperCase().indexOf(q)<0})};
   var kos=function(){$("aKosBox").classList.toggle("hide",!!sel.value)};sel.onchange=kos;kos();
-  $("aJ").onchange=function(){var v=this.value;$("aLainBox").classList.toggle("hide",v!=="__lain");var k=katFor(v);if(k)$("aK").value=k};
+  $("aJ").onchange=function(){var v=this.value;$("aLainBox").classList.toggle("hide",v!=="__lain");var k=katFor(v);if(k)$("aK").value=k};cariJaw("aJq","aJ");
   document.querySelector(".x2").onclick=tutupModal;
   $("aSave").onclick=async function(){var jv=$("aJ").value,asal=jv==="__lain"?$("aL").value.trim():jv;if(!asal){$("aMsg").textContent="Isi nama jawatan.";return}
     this.disabled=true;var r=await tulis({action:"savelant",data:{id:a?a.id:"",kod:kod,idStaf:sel.value,asal:asal,kat:$("aK").value,namaKosong:$("aKos").value}},"Lantikan disimpan.");
@@ -613,7 +618,7 @@ function lantikStafDlg(id){var s=SM[id],buang={},baru=[];
    (function(){if(!ed())return"";var g={};D.lantikan.forEach(function(l){if(!l.idStaf&&/^KOSONG/.test(l.nama))g[l.nama]=(g[l.nama]||0)+1});var k=Object.keys(g).filter(function(x){return g[x]>=2}).sort(function(a,b){return g[b]-g[a]});
      return k.length?'<div class="note" style="margin-top:12px"><b>Isi slot kosong secara pukal</b><div class="small" style="margin:4px 0 8px">Untuk pengganti yang mengambil alih semua jawatan seseorang, cth TP baharu.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="lsPk" style="flex:1;min-width:240px">'+k.map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+" — "+g[x]+" slot</option>"}).join("")+'</select><button class="btn2" id="lsPkGo">Isi semua</button></div></div>':""})()+
    '<h3 class="lsh">Tambah jawatankuasa</h3><div class="ls2"><div><input id="lsQ" placeholder="Cari kod atau nama JK..."><select id="lsJ" size="9"></select><div class="small">✓ = sudah ahli · "kosong" = ada slot menunggu pengganti</div></div>'+
-   '<div><label for="lsW">Jawatan</label><select id="lsW" disabled><option>— pilih JK dahulu —</option></select><div id="lsLB" class="hide"><label for="lsL">Nama jawatan (lain-lain)</label><input id="lsL" placeholder="cth: AJK CENDERAMATA"></div><label for="lsK">Kategori pemberat</label><select id="lsK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),"AJK/ JK/ JAWATANKUASA")+'</select><button class="btn2" id="lsAdd" style="margin-top:10px;width:100%" disabled>+ Tambah ke senarai</button></div></div>'+
+   '<div><label for="lsW">Jawatan</label><input id="lsWq" placeholder="🔍 Cari jawatan..." style="margin-bottom:6px"><select id="lsW" disabled><option>— pilih JK dahulu —</option></select><div id="lsLB" class="hide"><label for="lsL">Nama jawatan (lain-lain)</label><input id="lsL" placeholder="cth: AJK CENDERAMATA"></div><label for="lsK">Kategori pemberat</label><select id="lsK">'+opt(D.pemberat.map(function(p){return[p.jawatan,p.jawatan+" ("+p.nilai+")"]}),"AJK/ JK/ JAWATANKUASA")+'</select><button class="btn2" id="lsAdd" style="margin-top:10px;width:100%" disabled>+ Tambah ke senarai</button></div></div>'+
    '<div id="lsBaru"></div><div class="msg" id="lsMsg"></div><div class="act"><button class="btn2 x2">Batal</button><button class="btn" id="lsSave">Simpan</button></div>',"lebar");
   document.querySelector(".x2").onclick=tutupModal;
   var lukis=function(){
@@ -630,8 +635,8 @@ function lantikStafDlg(id){var s=SM[id],buang={},baru=[];
     var r=await tulis({action:"isislot",label:lb,idStaf:id},null);if(r.ok){tutupModal();toast(r.n+" slot diisi dengan "+s.nama+".");go(PAGE)}else{this.disabled=false;$("lsMsg").textContent=r.error||"Gagal"}};
   $("lsJ").onchange=function(){var j=JM[this.value],w=$("lsW");if(!j)return;var ks=j.ahli.filter(function(a){return!a.idStaf&&!baru.some(function(x){return x.slot===a.id})});
     w.innerHTML=(ks.length?'<optgroup label="Isi slot kosong">'+ks.map(function(a){return'<option value="slot:'+esc(a.id)+'">'+esc(a.asal)+" — "+esc(a.nama)+"</option>"}).join("")+"</optgroup>":"")+jawOpts(ks.length?"":"AJK",1);
-    w.disabled=false;$("lsAdd").disabled=false;w.onchange()};
-  $("lsW").onchange=function(){var v=this.value,j=JM[$("lsJ").value];$("lsLB").classList.toggle("hide",v!=="__lain");
+    w.disabled=false;$("lsAdd").disabled=false;w.onchange();fJaw()};
+  var fJaw=cariJaw("lsWq","lsW");$("lsW").onchange=function(){var v=this.value,j=JM[$("lsJ").value];$("lsLB").classList.toggle("hide",v!=="__lain");
     if(v.indexOf("slot:")===0){var a=j.ahli.filter(function(x){return x.id===v.slice(5)})[0];if(a)$("lsK").value=a.kat}else{var k=katFor(v);if(k)$("lsK").value=k}};
   $("lsAdd").onclick=function(){var kod=$("lsJ").value,v=$("lsW").value;if(!kod)return;var x={kod:kod,kat:$("lsK").value};
     if(v.indexOf("slot:")===0){var a=JM[kod].ahli.filter(function(y){return y.id===v.slice(5)})[0];x.slot=a.id;x.asal=a.asal}else if(v==="__lain"){x.asal=$("lsL").value.trim().toUpperCase();if(!x.asal){$("lsMsg").textContent="Isi nama jawatan.";return}}else x.asal=v;
