@@ -43,6 +43,7 @@ textarea{min-height:90px;resize:vertical}
 .brand{display:flex;gap:10px;align-items:center;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
 .brand img{height:40px;background:#fff;border-radius:9px;padding:3px 5px}.brand b{display:block;font-size:14.5px;color:#fff}.brand small{opacity:.7;font-size:11.5px}
 .nav{padding:8px 0 16px;flex:1}
+.req{color:#c0392b;font-weight:700}input.salah,select.salah{border-color:#c0392b!important;background:#fdf2f1}
 .credit{padding:10px 18px 14px;font-size:10.5px;color:rgba(220,239,228,.55);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.08)}.credit2{text-align:center;font-size:10.5px;color:#9aa5a0;margin:10px 0 0}@media print{.credit,.credit2{display:none}}
 .nav .sec{font-size:10.5px;letter-spacing:.8px;color:#8fb5a1;padding:14px 18px 4px;font-weight:700}
 .nav a{display:flex;align-items:center;gap:10px;margin:1px 10px;padding:9px 12px;border-radius:9px;color:#dcefe4;cursor:pointer;font-weight:600;font-size:13.5px;text-decoration:none}
@@ -553,14 +554,14 @@ function sRows(){var L=sFil(),R=sRank(),f=ST.staf,ex=D.staf.filter(function(s){r
   $("sb").querySelectorAll("[data-lj]").forEach(function(b){b.onclick=function(e){e.stopPropagation();lantikStafDlg(b.dataset.lj)}})}
 function bolehLantik(){return!pem()&&(ed()||(USER&&USER.kodJk.length>0))}
 function stafInfo(id){tutupModal();ST.sp={id:id};go("stafp")}
-function stafDlg(s){var F=function(id,l,v,ph){return'<div><label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" placeholder="'+(ph||"")+'"></div>'};
+function stafDlg(s){var R=' <span class="req">*</span>',F=function(id,l,v,ph){return'<div><label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" placeholder="'+(ph||"")+'"></div>'};
   modal('<h2><span>'+(s?"Ubah Staf":"Staf Baharu")+'</span><button class="x">×</button></h2>'+
-  '<div class="row2">'+F("fG","Gelaran",s&&s.gelaran,"EN. / PN. / UST.")+F("fNo","No. gaji",s&&s.noGaji)+'</div>'+F("fN","Nama penuh",s&&s.nama)+
-  '<div class="row2"><div><label for="fJb">Jabatan</label><input id="fJb" list="dlJab" value="'+esc(s?s.jabatan:"")+'"><datalist id="dlJab">'+jabatanList().map(function(x){return'<option value="'+esc(x)+'">'}).join("")+'</datalist></div>'+F("fSb","Subjek / Unit",s&&s.subjek)+'</div>'+
-  '<div class="row2">'+F("fJw","Jawatan",s&&s.jawatan,"GURU / KETUA JABATAN ...")+F("fGr","Gred",s&&s.gred)+'</div><div class="row2">'+F("fEm","Emel",s&&s.emel)+F("fTl","Telefon",s&&s.telefon)+'</div>'+
-  '<div class="row2"><div><label for="fKt">Kategori</label><select id="fKt">'+opt([["GURU","Guru"],["SOKONGAN","Sokongan"],["PENGURUSAN","Pengurusan (Pengetua/TP)"],["PEMEGANG","Pemegang tempat (rekod umum)"]],s?s.kat:"GURU")+'</select></div><div></div></div><div class="row2"><div><label for="fJn">Jantina</label><select id="fJn">'+opt([["L","Lelaki"],["P","Perempuan"]],s?s.jantina:"")+'</select></div>'+F("fSu","Susunan (nombor)",s?s.susunan:"")+'</div>'+
+  '<div class="row2">'+F("fG","Gelaran",s&&s.gelaran,"EN. / PN. / UST.")+F("fNo","No. gaji"+R,s&&s.noGaji)+'</div>'+F("fN","Nama penuh"+R,s&&s.nama)+
+  '<div class="row2"><div><label for="fJb">Jabatan'+R+'</label><input id="fJb" list="dlJab" value="'+esc(s?s.jabatan:"")+'"><datalist id="dlJab">'+jabatanList().map(function(x){return'<option value="'+esc(x)+'">'}).join("")+'</datalist></div>'+F("fSb","Subjek / Unit",s&&s.subjek)+'</div>'+
+  '<div class="row2">'+F("fJw","Jawatan"+R,s&&s.jawatan,"GURU / KETUA JABATAN ...")+F("fGr","Gred",s&&s.gred)+'</div><div class="row2">'+F("fEm","Emel",s&&s.emel)+F("fTl","Telefon",s&&s.telefon)+'</div>'+
+  '<div class="row2"><div><label for="fKt">Kategori'+R+'</label><select id="fKt">'+opt([["GURU","Guru"],["SOKONGAN","Sokongan"],["PENGURUSAN","Pengurusan (Pengetua/TP)"],["PEMEGANG","Pemegang tempat (rekod umum)"]],s?s.kat:"GURU")+'</select></div><div></div></div><div class="row2"><div><label for="fJn">Jantina'+R+'</label><select id="fJn">'+opt([["L","Lelaki"],["P","Perempuan"]],s?s.jantina:"",s&&s.jantina?null:"— Pilih —")+'</select></div>'+F("fSu","Susunan (nombor)",s?s.susunan:"")+'</div>'+
   (s?'<div class="row2"><div><label for="fSt">Status</label><select id="fSt">'+opt(["AKTIF","TIDAK AKTIF"],s.status)+'</select></div>'+F("fCt","Catatan",s.catatan)+'</div><label style="display:flex;gap:8px;align-items:center;color:var(--tx)" id="fKosL" class="hide"><input type="checkbox" id="fKos" checked style="width:auto"> Kosongkan semua jawatan JK staf ini untuk tahun '+esc(TAHUN)+" (slot kekal untuk pengganti)</label>":"")+
-  '<div class="msg" id="fMsg"></div><div class="act">'+(s&&adm()?'<button class="btn2 red" id="fDel" style="margin-right:auto">🗑 Padam staf</button>':"")+'<button class="btn2 x2">Batal</button><button class="btn" id="fSave">Simpan</button></div>');
+  '<p class="small" style="margin:6px 0 0"><span class="req">*</span> wajib diisi (No. gaji, Jabatan, Jawatan dan Jantina tidak wajib untuk Pemegang tempat)</p><div class="msg" id="fMsg"></div><div class="act">'+(s&&adm()?'<button class="btn2 red" id="fDel" style="margin-right:auto">🗑 Padam staf</button>':"")+'<button class="btn2 x2">Batal</button><button class="btn" id="fSave">Simpan</button></div>');
   document.querySelector(".x2").onclick=tutupModal;
   if($("fDel"))$("fDel").onclick=async function(){if(!confirm("Padam "+s.nama+" daripada senarai staf?\n\nSalah masuk / rekod berganda → Padam.\nBersara / bertukar → lebih baik tukar Status kepada TIDAK AKTIF supaya rekod tahun lepas kekal."))return;
     this.disabled=true;var j=await api({action:"delstaf",token:TOKEN,id:s.id});
@@ -568,7 +569,11 @@ function stafDlg(s){var F=function(id,l,v,ph){return'<div><label for="'+id+'">'+
     if(!j.ok){this.disabled=false;$("fMsg").textContent=j.error||"Gagal";return}
     tutupModal();toast(s.nama+" dipadam"+(j.kosong?"; "+j.kosong+" slot jadi KOSONG.":"."));await muat(true);go(PAGE)};
   if(s)$("fSt").onchange=function(){$("fKosL").classList.toggle("hide",!(this.value==="TIDAK AKTIF"&&s.status==="AKTIF"))};
-  $("fSave").onclick=async function(){this.disabled=true;var v=function(i){return $(i)?$(i).value.trim():""};
+  $("fSave").onclick=async function(){var v=function(i){return $(i)?$(i).value.trim():""};
+    var peg=v("fKt")==="PEMEGANG",W=[["fN","Nama penuh"],["fKt","Kategori"]].concat(peg?[]:[["fNo","No. gaji"],["fJb","Jabatan"],["fJw","Jawatan"],["fJn","Jantina"]]),kurang=[];
+    W.forEach(function(x){var el=$(x[0]);if(!v(x[0])){kurang.push(x[1]);el.classList.add("salah")}else el.classList.remove("salah")});
+    if(kurang.length){$("fMsg").textContent="Sila isi: "+kurang.join(", ")+".";var f1=document.querySelector(".salah");if(f1)f1.focus();return}
+    this.disabled=true;
     var r=await tulis({action:"savestaf",baru:!s,data:{id:s?s.id:"",gelaran:v("fG"),noGaji:v("fNo"),nama:v("fN"),jabatan:v("fJb"),subjek:v("fSb"),jawatan:v("fJw"),gred:v("fGr"),emel:v("fEm"),telefon:v("fTl"),kategori:v("fKt"),jantina:v("fJn"),susunan:v("fSu"),status:s?v("fSt"):"AKTIF",catatan:v("fCt"),kosongkan:s&&$("fKos")&&$("fKos").checked}},"Maklumat staf disimpan.");
     if(r.ok){tutupModal();if(r.kosong)toast(r.kosong+" jawatan JK dijadikan KOSONG.");go(PAGE)}else{this.disabled=false;$("fMsg").textContent=r.error||"Gagal"}}}
 
